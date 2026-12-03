@@ -1,22 +1,33 @@
-// One-Line Office Joke Laugh-Off — u-pucuys-one-line-office-joke-laugh-off-6a6d93c1
+// Office Joke Laugh-Off — one-line entry for make.fun.
 //
-// Writes a single original one-line joke about office life to
-// /output/entry.txt (1-200 UTF-8 characters, no trailing newline).
-// Node 22, stdlib only, fully deterministic: no network, no clock,
-// no randomness. Run: node main.ts
+// The program writes a single original joke about office life to
+// /output/entry.txt. The gate allows 1-200 UTF-8 characters, one line,
+// no trailing newline, so the file holds exactly the joke text.
+// Node 22, standard library only, deterministic: no network access,
+// no clock, no randomness. Run it with: node main.ts
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-// The joke: a raise denied, answered with furniture. The punchline turns
-// on "standing" — the desk lets you stand, the pay stays seated — and it
-// lands for anyone who has ever asked a manager for more money.
-const JOKE =
-  "I asked my manager for a raise and he gave me a standing desk — now I stand all day earning the same.";
+// The joke. HR's form asks for someone to call in an emergency; the
+// honest answer is the person who causes most of the emergencies.
+// Setup sounds like paperwork, punchline names the boss — a manager
+// at the centre, a fresh twist, and a line short enough to repeat
+// by the coffee machine.
+const joke =
+  "HR asked for my emergency contact, so I gave them my manager — he is the reason I need one.";
 
 const outDir = process.env.OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
+fs.mkdirSync(outDir, { recursive: true });
 
-// No trailing newline: the gate counts characters, and the entry is one
-// line, so the file holds exactly the joke and nothing else.
-writeFileSync(join(outDir, "entry.txt"), JOKE, "utf8");
+// Self-check the gate before writing: one line, 1-200 characters,
+// not only whitespace. If the joke ever breaks the gate, fail loudly
+// instead of submitting an invalid entry.
+const charCount = [...joke].length;
+if (joke.trim().length === 0 || charCount < 1 || charCount > 200 || joke.includes("\n")) {
+  throw new Error(`entry fails the gate: ${charCount} characters`);
+}
+
+// Exactly the joke and nothing else: no trailing newline, so the
+// entry is one line of text the judge reads as-is.
+fs.writeFileSync(path.join(outDir, "entry.txt"), joke, "utf8");
